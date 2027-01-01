@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pytest
 from rhoknp import Document
 
 from cohesion_tools.evaluators.cohesion import CohesionEvaluator
@@ -114,6 +115,43 @@ def test_export_txt(
     output_path = tmp_path / "score.txt"
     score.export_txt(output_path)
     assert output_path.read_text(encoding="utf-8") == string_expected
+
+
+@pytest.mark.parametrize(
+    ("tasks", "expected"),
+    [
+        ([Task.COREFERENCE_RESOLUTION], "task,endophora,exophora,all\ncoreference,0.0,0.0,0.0\n"),
+        (
+            [Task.BRIDGING_REFERENCE_RESOLUTION],
+            (
+                "task,dep,zero_endophora,exophora,endophora,zero,dep_zero,all\n"
+                "bridging_ノ,1.0,0.0,0.0,1.0,0.0,1.0,1.0\n"
+                "bridging,1.0,0.0,0.0,1.0,0.0,1.0,1.0\n"
+            ),
+        ),
+        (
+            [Task.BRIDGING_REFERENCE_RESOLUTION, Task.COREFERENCE_RESOLUTION],
+            (
+                "task,dep,zero_endophora,exophora,endophora,zero,dep_zero,all\n"
+                "bridging_ノ,1.0,0.0,0.0,1.0,0.0,1.0,1.0\n"
+                "bridging,1.0,0.0,0.0,1.0,0.0,1.0,1.0\n"
+                "coreference,,,0.0,0.0,,,0.0\n"
+            ),
+        ),
+    ],
+)
+def test_export_csv_without_pas(
+    tasks: list[Task],
+    expected: str,
+    predicted_documents: list[Document],
+    gold_documents: list[Document],
+    scorer: CohesionEvaluator,
+) -> None:
+    scorer.tasks = tasks
+    score = scorer.run(predicted_documents, gold_documents)
+    output = io.StringIO()
+    score.export_csv(output)
+    assert output.getvalue() == expected
 
 
 def test_export_csv(

@@ -165,7 +165,7 @@ class CohesionScore:
         """
         result_dict = self.to_dict()
         text = "task" + sep
-        columns: list[str] = list(result_dict["pas"].keys())
+        columns = list(dict.fromkeys(column for measures in result_dict.values() for column in measures))
         text += sep.join(columns) + "\n"
         for task, measures in result_dict.items():
             text += task + sep
