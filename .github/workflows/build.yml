@@ -39,10 +39,10 @@ jobs:
         if: ${{ matrix.os != 'windows-latest' }}
         run: |
           source .venv/bin/activate
-          uv run python -c "import cohesion_tools"
+          python -c "import cohesion_tools.evaluators"
       - name: Import package (Windows)
         if: ${{ matrix.os == 'windows-latest' }}
         run: |
           .\.venv\Scripts\Activate
-          uv run python -c "import cohesion_tools"
+          python -c "import cohesion_tools.evaluators"
         shell: pwsh
